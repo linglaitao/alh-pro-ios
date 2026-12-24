@@ -1,3 +1,4 @@
+#if ANDROID
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -3244,3 +3245,4 @@ public static class MediaFrameIO
 		return b2;
 	}
 }
+#endif

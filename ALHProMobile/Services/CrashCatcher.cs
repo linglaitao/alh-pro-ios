@@ -1,3 +1,4 @@
+#if ANDROID
 using System;
 using System.IO;
 using System.Linq;
@@ -511,3 +512,4 @@ public static class CrashCatcher
 		}
 	}
 }
+#endif

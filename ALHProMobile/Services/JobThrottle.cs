@@ -52,6 +52,7 @@ public static class JobThrottle
 	{
 		get
 		{
+#if ANDROID
 			try
 			{
 				PowerManager powerManager = Pm();
@@ -65,6 +66,9 @@ public static class JobThrottle
 			{
 				return "电源状态未知";
 			}
+#else
+			return "电源状态未知";
+#endif
 		}
 	}
 
@@ -174,6 +178,7 @@ public static class JobThrottle
 		}
 	}
 
+#if ANDROID
 	private static PowerManager? Pm()
 	{
 		return Android.App.Application.Context.GetSystemService("power") as PowerManager;
@@ -221,6 +226,11 @@ public static class JobThrottle
 			return -1.0;
 		}
 	}
+#else
+	private static double ReadPrecise() => -1.0;
+
+	private static double ReadCoarse() => -1.0;
+#endif
 
 	private static double FromStatus(int status)
 	{
