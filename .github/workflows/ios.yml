@@ -9,6 +9,9 @@ concurrency:
   group: ios-build
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   ios:
     runs-on: macos-15-intel
@@ -64,3 +67,19 @@ jobs:
           path: |
             ALHProMobile-unsigned.ipa
             build.log
+
+      - name: Publish CI log branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          grep -aE "(error|错误) (CS|NETSDK|MSB|NU|CA)[0-9]+" build.log | sed -E 's/ \[.*$//' | sort -u > errors.txt
+          wc -l errors.txt
+          rm -rf /tmp/cilog && mkdir -p /tmp/cilog && cd /tmp/cilog
+          git init -q -b ci-log
+          cp "$GITHUB_WORKSPACE/errors.txt" errors.txt 2>/dev/null || true
+          head -c 3000000 "$GITHUB_WORKSPACE/build.log" > build.log 2>/dev/null || true
+          git add -A && git -c user.email=ci@local -c user.name=ci commit -qm "ci log #$GITHUB_RUN_NUMBER"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:ci-log
+
