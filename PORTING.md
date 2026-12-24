@@ -24,3 +24,5 @@
 3. SoftwareHevc.cs、MemoryGuard.cs、JobThrottle.cs、JobHost.cs、CrashCatcher.cs、AppDebug.cs、DeviceCapabilities.cs、FrameTools.cs
 4. UpscaleService.cs / RifeService.cs / NcnnNative.cs → iOS 原生库（ncnn C wrapper 需自写；alhift/rife_warp 需重编）
 5. 静音音频后台保活（BackgroundKeeper 的 C# 版）
+
+<!-- rerun #16 cancelled in queue -->
