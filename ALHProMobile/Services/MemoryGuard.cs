@@ -1,5 +1,7 @@
+#if ANDROID
 using Android.App;
 using Android.Content;
+#endif
 using System.Threading;
 
 namespace ALHProMobile.Services;

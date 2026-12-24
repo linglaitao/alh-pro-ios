@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using ALHProMobile.Resources.Styles;
+#if ANDROID
 using Android.Content.Res;
 using Android.Graphics;
 using Android.Widget;
 using AndroidColor = Android.Graphics.Color;
+#endif
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Hosting;

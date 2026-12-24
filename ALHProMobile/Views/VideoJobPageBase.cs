@@ -15,8 +15,10 @@ using System.Threading.Tasks;
 using ALHProMobile.Controls;
 using ALHProMobile.Resources.Styles;
 using ALHProMobile.Services;
+#if ANDROID
 using Android.Graphics;
 using Android.Media;
+#endif
 using Microsoft.Maui;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Controls;

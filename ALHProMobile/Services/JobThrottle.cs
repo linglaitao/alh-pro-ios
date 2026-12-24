@@ -1,8 +1,10 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+#if ANDROID
 using Android.App;
 using Android.OS;
+#endif
 
 namespace ALHProMobile.Services;
 

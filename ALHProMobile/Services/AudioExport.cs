@@ -1,5 +1,7 @@
+#if ANDROID
 using Android.Media;
 using Java.Nio;
+#endif
 using System;
 using System.IO;
 using System.Threading;

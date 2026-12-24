@@ -2,8 +2,10 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Threading;
+#if ANDROID
 using Android.Media;
 using Java.Nio;
+#endif
 using Microsoft.Win32.SafeHandles;
 
 namespace ALHProMobile.Services;

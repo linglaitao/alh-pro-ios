@@ -1,6 +1,8 @@
 using System;
 using System.IO;
+#if ANDROID
 using Android.Graphics;
+#endif
 using SkiaSharp;
 
 namespace ALHProMobile.Services;

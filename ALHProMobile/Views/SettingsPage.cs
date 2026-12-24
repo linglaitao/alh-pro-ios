@@ -7,7 +7,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using ALHProMobile.Controls;
 using ALHProMobile.Services;
+#if ANDROID
 using Android.OS;
+#endif
 using Microsoft.Maui;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.ApplicationModel.DataTransfer;

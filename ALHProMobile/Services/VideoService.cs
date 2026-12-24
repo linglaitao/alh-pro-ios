@@ -5,9 +5,11 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+#if ANDROID
 using Android.Graphics;
 using Android.Media;
 using Java.Lang;
+#endif
 using Microsoft.Maui.Storage;
 using SkiaSharp;
 

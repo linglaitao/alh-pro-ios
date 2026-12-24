@@ -1,12 +1,14 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+#if ANDROID
 using Android.App;
 using Android.Content;
 using Android.Net;
 using Android.OS;
 using Android.Provider;
 using Java.IO;
+#endif
 using Microsoft.Maui.ApplicationModel;
 
 namespace ALHProMobile.Services;

@@ -4,11 +4,13 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+#if ANDROID
 using Android.App;
 using Android.Content;
 using Android.Net;
 using Android.OS;
 using Android.Runtime;
+#endif
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Storage;
 

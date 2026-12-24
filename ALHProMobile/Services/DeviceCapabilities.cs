@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+#if ANDROID
 using Android.OS;
+#endif
 
 namespace ALHProMobile.Services;
 

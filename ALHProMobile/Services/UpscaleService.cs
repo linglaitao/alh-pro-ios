@@ -8,7 +8,9 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
+#if ANDROID
 using Android.OS;
+#endif
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Storage;
 using SkiaSharp;

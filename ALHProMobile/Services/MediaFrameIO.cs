@@ -5,9 +5,11 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+#if ANDROID
 using Android.Graphics;
 using Android.Media;
 using Java.Nio;
+#endif
 using SkiaSharp;
 
 namespace ALHProMobile.Services;
