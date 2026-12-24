@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 #if ANDROID
 using Android.App;
@@ -8,6 +9,10 @@ using Android.Net;
 using Android.OS;
 using Android.Provider;
 using Java.IO;
+#else
+using Foundation;
+using Photos;
+using UIKit;
 #endif
 using Microsoft.Maui.ApplicationModel;
 
@@ -20,12 +25,20 @@ public static class GallerySaver
 	public static async Task<SaveResult> SaveImageAsync(string path, string name)
 	{
 		await PrepareAsync();
+#if ANDROID
 		return await Task.Run(() => SaveAndroidAsync(path, name, false, CancellationToken.None));
+#else
+		return await Task.Run(() => SaveIosAsync(path, name, false, CancellationToken.None));
+#endif
 	}
 
 	public static async Task PrepareAsync()
 	{
+#if ANDROID
 		if (!OperatingSystem.IsAndroidVersionAtLeast(29)) await TryRequestStoragePermission();
+#else
+		await Task.CompletedTask;
+#endif
 	}
 
 	internal static async Task<string> SaveBatchAsync(List<string> results, bool video, CancellationToken ct)
@@ -40,7 +53,11 @@ public static class GallerySaver
 			JobMetrics.Stage(status);
 			JobHost.Report(99, status);
 			string name = $"ALHPro_{ts}_{j+1:00}" + Path.GetExtension(results[j]);
+#if ANDROID
 			var result = await SaveAndroidAsync(results[j], name, video, ct).ConfigureAwait(false);
+#else
+			var result = await SaveIosAsync(results[j], name, video, ct).ConfigureAwait(false);
+#endif
 			if (!result.InGallery) { outside++; dir = Path.GetDirectoryName(result.Path); }
 		}
 		return outside == 0 ? "已保存到手机相册" : $"其中 {outside} 个已保存至应用目录\n{dir}";
@@ -55,6 +72,7 @@ public static class GallerySaver
 		catch { try { System.IO.File.Delete(path); } catch { } throw; }
 	}
 
+#if ANDROID
 	private static async Task<SaveResult> SaveAndroidAsync(string srcPath, string displayName, bool video, CancellationToken ct)
 	{
 		ct.ThrowIfCancellationRequested();
@@ -165,20 +183,6 @@ public static class GallerySaver
 		}
 	}
 
-	private static string MimeOf(string displayName)
-	{
-		switch (Path.GetExtension(displayName).ToLowerInvariant())
-		{
-		case ".jpg":
-		case ".jpeg":
-			return "image/jpeg";
-		case ".mp4":
-			return "video/mp4";
-		default:
-			return "image/png";
-		}
-	}
-
 	private static string UniqueName(Java.IO.File dir, string displayName)
 	{
 		if (!new Java.IO.File(dir, displayName).Exists())
@@ -197,4 +201,73 @@ public static class GallerySaver
 		}
 		return $"{fileNameWithoutExtension}_{DateTime.Now.Ticks}{extension}";
 	}
+#else
+	private static async Task<SaveResult> SaveIosAsync(string srcPath, string displayName, bool video, CancellationToken ct)
+	{
+		ct.ThrowIfCancellationRequested();
+		try
+		{
+			PHAuthorizationStatus status = PHPhotoLibrary.GetAuthorizationStatus(PHAccessLevel.AddOnly);
+			if (status == PHAuthorizationStatus.NotDetermined)
+			{
+				var tcs = new TaskCompletionSource<PHAuthorizationStatus>();
+				PHPhotoLibrary.RequestAuthorization(PHAccessLevel.AddOnly, s => tcs.TrySetResult(s));
+				status = await tcs.Task.ConfigureAwait(false);
+			}
+			if (status == PHAuthorizationStatus.Authorized || status == PHAuthorizationStatus.Limited)
+			{
+				var done = new TaskCompletionSource<bool>();
+				PHPhotoLibrary.SharedPhotoLibrary.PerformChanges(() =>
+				{
+					var request = PHAssetCreationRequest.CreationRequestForAsset();
+					using var url = NSUrl.FromFilename(srcPath);
+					request.AddResource(video ? PHAssetResourceType.Video : PHAssetResourceType.Photo, url, (PHAssetResourceCreationOptions)null);
+				}, (success, error) => done.TrySetResult(error == null && success));
+				bool ok = await done.Task.ConfigureAwait(false);
+				if (ok) return new SaveResult(srcPath, InGallery: true);
+				AppDebug.Log("⚠ 相册写入失败,退回应用目录");
+			}
+			else
+			{
+				AppDebug.Log("⚠ 未授予相册权限,改为保存至应用目录");
+			}
+		}
+		catch (Exception ex)
+		{
+			AppDebug.Log("⚠ 保存到相册失败,退回应用目录: " + ex.GetType().Name + ": " + ex.Message.Split('\n')[0]);
+		}
+		string dir = Path.Combine(FileSystem.AppDataDirectory, "ALH Pro");
+		Directory.CreateDirectory(dir);
+		string dst = UniqueName(dir, displayName);
+		await CopyFileAsync(srcPath, dst, ct).ConfigureAwait(false);
+		return new SaveResult(dst, InGallery: false);
+	}
+
+	private static string UniqueName(string dir, string displayName)
+	{
+		if (!System.IO.File.Exists(System.IO.Path.Combine(dir, displayName))) return displayName;
+		string stem = System.IO.Path.GetFileNameWithoutExtension(displayName);
+		string ext = System.IO.Path.GetExtension(displayName);
+		for (int i = 1; i < 1000; i++)
+		{
+			string name = $"{stem}_{i}{ext}";
+			if (!System.IO.File.Exists(System.IO.Path.Combine(dir, name))) return name;
+		}
+		return $"{stem}_{DateTime.Now.Ticks}{ext}";
+	}
+
+	private static string MimeOf(string displayName)
+	{
+		switch (Path.GetExtension(displayName).ToLowerInvariant())
+		{
+		case ".jpg":
+		case ".jpeg":
+			return "image/jpeg";
+		case ".mp4":
+			return "video/mp4";
+		default:
+			return "image/png";
+		}
+	}
+#endif
 }
