@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0-android</TargetFramework>
+    <TargetFrameworks Condition="'$(BuildIOS)'=='true'">net8.0-ios</TargetFrameworks>
+    <TargetFrameworks Condition="'$(BuildIOS)'!='true'">net8.0-android</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <RootNamespace>ALHProMobile</RootNamespace>
     <UseMaui>true</UseMaui>
@@ -16,13 +17,14 @@
     <ApplicationDisplayVersion>1.1.1</ApplicationDisplayVersion>
     <ApplicationVersion>70</ApplicationVersion>
 
-    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
-    <TargetSdkVersion>34</TargetSdkVersion>
-    <AndroidPackageFormat>apk</AndroidPackageFormat>
-    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
-    <RunAOTCompilation>false</RunAOTCompilation>
+    <SupportedOSPlatformVersion Condition="'$(TargetFramework)'=='net8.0-android'">24</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="'$(TargetFramework)'=='net8.0-ios'">15.0</SupportedOSPlatformVersion>
+    <TargetSdkVersion Condition="'$(TargetFramework)'=='net8.0-android'">34</TargetSdkVersion>
+    <AndroidPackageFormat Condition="'$(TargetFramework)'=='net8.0-android'">apk</AndroidPackageFormat>
+    <AndroidEnableProfiledAot Condition="'$(TargetFramework)'=='net8.0-android'">false</AndroidEnableProfiledAot>
+    <RunAOTCompilation Condition="'$(TargetFramework)'=='net8.0-ios'">false</RunAOTCompilation>
     <PublishTrimmed>false</PublishTrimmed>
-    <AndroidLinkMode>None</AndroidLinkMode>
+    <AndroidLinkMode Condition="'$(TargetFramework)'=='net8.0-android'">None</AndroidLinkMode>
     <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
     <NoWarn>$(NoWarn);CS0108;CS0114;CS0169;CS0414;CS0649;CS8632;CA1416;XA4241;XA4300;XA4211</NoWarn>
     <IncludeEmulatorAbi Condition="'$(IncludeEmulatorAbi)'==''">false</IncludeEmulatorAbi>
@@ -64,7 +66,7 @@
     <MauiImage Update="Resources\Images\zanshang.jpg" Resize="false" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)'=='net8.0-android'">
     <AndroidNativeLibrary Include="Platforms\Android\libs\arm64-v8a\*.so" Condition="Exists('Platforms\Android\libs\arm64-v8a')">
       <Abi>arm64-v8a</Abi>
     </AndroidNativeLibrary>
@@ -81,7 +83,7 @@
     <PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="2.88.8" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)'=='net8.0-android'">
     <!--
       根 Assets 目录的 APK 逻辑路径映射（模型加载根因修复）：
       · MAUI SingleProject 会把 MonoAndroidAssetsPrefix 设为 Platforms\Android\Assets（不是根 Assets），
@@ -109,6 +111,7 @@
     这里只写 obj 中间目录，不碰源码/Resources。
   -->
   <Target Name="_ALHInvalidateLauncherIconCache"
+          Condition="'$(TargetFramework)'=='net8.0-android'"
           BeforeTargets="ResizetizeImages"
           Inputs="$(MSBuildProjectFullPath);Resources\AppIcon\appicon.svg;Resources\AppIcon\appicon_foreground.svg;Resources\AppIcon\legacy\mipmap-mdpi\appicon.png;Resources\AppIcon\legacy\mipmap-hdpi\appicon.png;Resources\AppIcon\legacy\mipmap-xhdpi\appicon.png;Resources\AppIcon\legacy\mipmap-xxhdpi\appicon.png;Resources\AppIcon\legacy\mipmap-xxxhdpi\appicon.png;Resources\AppIcon\legacy\mipmap-mdpi\appicon_round.png;Resources\AppIcon\legacy\mipmap-hdpi\appicon_round.png;Resources\AppIcon\legacy\mipmap-xhdpi\appicon_round.png;Resources\AppIcon\legacy\mipmap-xxhdpi\appicon_round.png;Resources\AppIcon\legacy\mipmap-xxxhdpi\appicon_round.png"
           Outputs="$(IntermediateOutputPath)alh-launcher-icon.stamp">
@@ -130,6 +133,7 @@
     同时保留 Resizetizer 生成的 adaptive background / foreground / mipmap-anydpi-v26/*.xml 不动。
   -->
   <Target Name="_ALHApplyAlignedLegacyLauncherIcons"
+          Condition="'$(TargetFramework)'=='net8.0-android'"
           AfterTargets="ResizetizeImages"
           BeforeTargets="UpdateAndroidResources;_CompileResources;_CompileResourcesToFlatFiles">
     <ItemGroup>
@@ -143,6 +147,16 @@
           SkipUnchangedFiles="false" />
     <Delete Files="@(_ALHStaleLegacyFlat)" />
   </Target>
+
+  <!-- iOS 平台：排除 Android 专属入口/服务文件；模型与资源以 BundleResource 进包 -->
+  <ItemGroup Condition="'$(TargetFramework)'=='net8.0-ios'">
+    <Compile Remove="MainActivity.cs" />
+    <Compile Remove="MainApplication.cs" />
+    <Compile Remove="JobForegroundService.cs" />
+    <Compile Remove="StopJobReceiver.cs" />
+    <BundleResource Include="Assets\**\*" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+    <BundleResource Include="Resources\Images\zanshang.jpg" LogicalName="zanshang.jpg" />
+  </ItemGroup>
 
   <Import Project="..\flutter_ui\host.targets" Condition="'$(FlutterUI)' == 'true'" />
 </Project>

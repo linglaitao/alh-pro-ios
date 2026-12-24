@@ -1,0 +1,52 @@
+name: ios-build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install workloads
+        run: dotnet workload install ios maui --skip-manifest-update
+
+      - name: Build iOS
+        run: |
+          set -o pipefail
+          dotnet build ALHProMobile/ALHProMobile.csproj \
+            -f net8.0-ios -c Release \
+            -p:BuildIOS=true \
+            -p:RuntimeIdentifier=ios-arm64 \
+            -p:CodesignKey="-" \
+            -p:CodesignProvision="" \
+            -p:EnableCodeSigning=false \
+            -p:TreatWarningsAsErrors=false \
+            2>&1 | tee build.log | tail -200
+
+      - name: Package ipa
+        if: always()
+        run: |
+          set -e
+          APP=$(find ALHProMobile/bin -name "*.app" -type d | head -1 || true)
+          echo "app=$APP"
+          mkdir -p out/Payload
+          if [ -n "$APP" ]; then cp -R "$APP" out/Payload/; fi
+          cd out && zip -qr ../ALHProMobile-unsigned.ipa Payload || true
+          ls -la ../ALHProMobile-unsigned.ipa || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alh-ios-build
+          path: |
+            ALHProMobile-unsigned.ipa
+            build.log
