@@ -18,21 +18,24 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Install workloads
-        run: dotnet workload install ios maui --skip-manifest-update
+        run: |
+          dotnet --version
+          dotnet workload install ios maui --skip-manifest-update
 
       - name: Build iOS
         run: |
           set -o pipefail
           dotnet build ALHProMobile/ALHProMobile.csproj \
-            -f net8.0-ios -c Release \
+            -f net10.0-ios -c Release \
             -p:BuildIOS=true \
             -p:RuntimeIdentifier=ios-arm64 \
             -p:CodesignKey="-" \
             -p:CodesignProvision="" \
             -p:EnableCodeSigning=false \
+            -p:CheckEolTargetFramework=false \
             -p:TreatWarningsAsErrors=false \
             2>&1 | tee build.log | tail -200
 
