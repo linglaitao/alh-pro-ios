@@ -33,4 +33,31 @@ internal static class SystemClock
 	public static long ElapsedRealtime() => Environment.TickCount64;
 	public static long UptimeMillis() => Environment.TickCount64;
 }
+
+/// <summary>Android.OS.Build 的 iOS 占位：字段值都是 iOS 设备信息。</summary>
+internal static class Build
+{
+	public const string Board = "iPhone";
+	public const string Brand = "Apple";
+	public const string Device = "iPhone";
+	public const string Fingerprint = "Apple-iOS";
+	public const string Hardware = "iPhone";
+	public const string Manufacturer = "Apple";
+	public const string Model = "iPhone";
+	public const string Product = "iPhone";
+	public const string SocManufacturer = "Apple";
+	public const string SocModel = "Apple";
+
+	public static readonly System.Collections.Generic.IList<string> SupportedAbis = new System.Collections.Generic.List<string> { "arm64" };
+
+	public static class VERSION
+	{
+		public static string Release = "iOS";
+#if IOS
+		public static int SdkInt = (int)Foundation.NSProcessInfo.ProcessInfo.OperatingSystemVersion.MajorVersion;
+#else
+		public static int SdkInt = 0;
+#endif
+	}
+}
 #endif

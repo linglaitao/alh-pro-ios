@@ -175,6 +175,7 @@ public static class FrameTools
 
 	private unsafe static SKBitmap DecodeWithSystem(string path)
 	{
+#if ANDROID
 		BitmapFactory.Options options = new BitmapFactory.Options
 		{
 			InPreferredConfig = Bitmap.Config.Argb8888
@@ -194,6 +195,10 @@ public static class FrameTools
 			Buffer.MemoryCopy(source, ((IntPtr)sKBitmap.GetPixels()).ToPointer(), (long)width * (long)height * 4, (long)width * (long)height * 4);
 		}
 		return sKBitmap;
+#else
+		// iOS: 系统图片解码走 Skia 已经覆盖，这里作为最后兜底。
+		throw new InvalidDataException("无法解码图片(Skia 不支持):" + System.IO.Path.GetFileName(path));
+#endif
 	}
 
 	public unsafe static float[] ToTensor(SKBitmap src)

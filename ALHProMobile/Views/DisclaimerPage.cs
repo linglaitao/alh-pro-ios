@@ -130,7 +130,9 @@ public class DisclaimerPage : ContentPage
 		}
 		try
 		{
+			#if ANDROID
 			Platform.CurrentActivity?.FinishAndRemoveTask();
+#endif
 		}
 		catch
 		{

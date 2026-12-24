@@ -30,7 +30,7 @@ internal static class NcnnCpu
 			bool blocked;
 			try
 			{
-				string combined = ((Android.OS.Build.Fingerprint ?? "") + "|" + (Android.OS.Build.Model ?? "") + "|" + (Android.OS.Build.Hardware ?? "") + "|" + (Android.OS.Build.Product ?? "") + "|" + (Android.OS.Build.Device ?? "") + "|" + (Android.OS.Build.Brand ?? "")).ToLowerInvariant();
+				string combined = ((Build.Fingerprint ?? "") + "|" + (Build.Model ?? "") + "|" + (Build.Hardware ?? "") + "|" + (Build.Product ?? "") + "|" + (Build.Device ?? "") + "|" + (Build.Brand ?? "")).ToLowerInvariant();
 				blocked = combined.Contains("generic") || combined.Contains("ranchu") || combined.Contains("goldfish") || combined.Contains("emulator") || combined.Contains("sdk_gphone") || combined.Contains("vbox") || combined.Contains("qemu");
 			}
 			catch

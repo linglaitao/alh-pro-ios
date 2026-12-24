@@ -134,6 +134,9 @@ internal static class NcnnPipelineCache
 
 	private static string LibFingerprint(string fileName)
 	{
+#if !ANDROID
+		return fileName + ":ios";
+#endif
 		try
 		{
 			Android.Content.Context context = Android.App.Application.Context;
@@ -189,7 +192,7 @@ internal static class NcnnPipelineCache
 			catch
 			{
 			}
-			fingerprint = Android.OS.Build.Hardware + "|" + Android.OS.Build.Model + "|" + (int)Android.OS.Build.VERSION.SdkInt + "|" + appVersion + "|ncnn=" + ncnnFingerprint + "|warplib=" + warpLibFingerprint + "|warptag=" + warpTag;
+			fingerprint = Build.Hardware + "|" + Build.Model + "|" + (int)Build.VERSION.SdkInt + "|" + appVersion + "|ncnn=" + ncnnFingerprint + "|warplib=" + warpLibFingerprint + "|warptag=" + warpTag;
 		}
 		catch
 		{

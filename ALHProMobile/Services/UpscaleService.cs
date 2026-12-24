@@ -334,6 +334,7 @@ public static class UpscaleService
 
 	private static string TryGetNcnnLibFingerprint()
 	{
+#if ANDROID
 		try
 		{
 			Android.Content.Context context = Android.App.Application.Context;
@@ -351,7 +352,24 @@ public static class UpscaleService
 		{
 		}
 		return "ncnn";
+#else
+		try
+		{
+			string dir = NativeLibraryDirIos();
+			if (!string.IsNullOrEmpty(dir))
+			{
+				FileInfo fileInfo = new FileInfo(Path.Combine(dir, "libncnn.a"));
+				if (fileInfo.Exists) return fileInfo.Length + ":" + fileInfo.LastWriteTimeUtc.Ticks;
+			}
+		}
+		catch { }
+		return "ncnn";
+#endif
 	}
+
+#if !ANDROID
+	private static string NativeLibraryDirIos() => AppContext.BaseDirectory;
+#endif
 
 	private static int SafeVulkanDeviceCount()
 	{

@@ -4148,9 +4148,12 @@ public abstract class VideoJobPageBase : ContentPage
 				_ = Task.Run(async delegate
 				{
 					await _metaProbeGate.WaitAsync();
+					#if ANDROID
 					MediaMetadataRetriever mediaMetadataRetriever = null;
+					#endif
 					try
 					{
+					#if ANDROID
 						mediaMetadataRetriever = new MediaMetadataRetriever();
 						mediaMetadataRetriever.SetDataSource(src);
 						string s2 = mediaMetadataRetriever.ExtractMetadata(MetadataKey.Duration) ?? "?";
@@ -4196,12 +4199,26 @@ public abstract class VideoJobPageBase : ContentPage
 							RefreshVideoInfo();
 						});
 					}
+					#else
+						var probe = await VideoService.ProbeMediaAsync(src);
+						var size = MediaFrameIO.ProbeSize(src);
+						MainThread.BeginInvokeOnMainThread(delegate
+						{
+							item.DurSec = probe.dur;
+							item.Width = size.w;
+							item.Height = size.h;
+							item.Fps = (probe.fps > 0.0) ? probe.fps : 30.0;
+							item.IsVfr = false;
+							RefreshVideoInfo();
+						});
+					#endif
 					catch (Exception ex2)
 					{
 						AppDebug.Log($"⚠ 读取视频信息失败: {ex2.GetType().Name}: {ex2.Message.Split('\n')[0]}");
 					}
 					finally
 					{
+					#if ANDROID
 						try
 						{
 							mediaMetadataRetriever?.Release();
@@ -4209,6 +4226,7 @@ public abstract class VideoJobPageBase : ContentPage
 						catch
 						{
 						}
+					#endif
 						try
 						{
 							_metaProbeGate.Release();

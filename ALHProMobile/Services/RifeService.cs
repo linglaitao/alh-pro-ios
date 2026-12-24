@@ -689,6 +689,9 @@ public static class RifeService
 
 	private static string RuntimeLibFingerprint(string fileName)
 	{
+#if !ANDROID
+		return fileName + ":ios";
+#endif
 		try
 		{
 			Android.Content.Context context = Android.App.Application.Context;
@@ -724,15 +727,15 @@ public static class RifeService
 		string abi = "?";
 		try
 		{
-			dev = Android.OS.Build.Manufacturer + "/" + Android.OS.Build.Model + "/" + Android.OS.Build.Device + "/" + Android.OS.Build.Hardware;
+			dev = Build.Manufacturer + "/" + Build.Model + "/" + Build.Device + "/" + Build.Hardware;
 			if (OperatingSystem.IsAndroidVersionAtLeast(31))
 			{
-				soc = (Android.OS.Build.SocManufacturer + " " + Android.OS.Build.SocModel).Trim();
+				soc = (Build.SocManufacturer + " " + Build.SocModel).Trim();
 			}
-			sdk = (int)Android.OS.Build.VERSION.SdkInt + "/" + Android.OS.Build.VERSION.Release;
-			if (Android.OS.Build.SupportedAbis != null && Android.OS.Build.SupportedAbis.Count > 0 && !string.IsNullOrEmpty(Android.OS.Build.SupportedAbis[0]))
+			sdk = (int)Build.VERSION.SdkInt + "/" + Build.VERSION.Release;
+			if (Build.SupportedAbis != null && Build.SupportedAbis.Count > 0 && !string.IsNullOrEmpty(Build.SupportedAbis[0]))
 			{
-				abi = Android.OS.Build.SupportedAbis[0];
+				abi = Build.SupportedAbis[0];
 			}
 			else
 			{

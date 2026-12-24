@@ -10,6 +10,11 @@ using Android.Graphics;
 using Android.Media;
 using Java.Lang;
 #endif
+#if ANDROID
+using SystemClock = Android.OS.SystemClock;
+#else
+using SystemClock = ALHProMobile.SystemClock;
+#endif
 using Microsoft.Maui.Storage;
 using SkiaSharp;
 
@@ -561,8 +566,8 @@ public static partial class VideoService
 		if (MemoryGuard.Constrained) TrimIdleInference();
 		using var activeRun = new VideoRun();
 		long tTask = Stopwatch.GetTimestamp();
-		long wallStart = Android.OS.SystemClock.ElapsedRealtime();
-		long awakeStart = Android.OS.SystemClock.UptimeMillis();
+		long wallStart = SystemClock.ElapsedRealtime();
+		long awakeStart = SystemClock.UptimeMillis();
 		JobThrottle.ResetSamples();
 		AppDebug.LogD("开始处理视频");
 		try
@@ -1176,8 +1181,8 @@ public static partial class VideoService
 				{
 					AppDebug.LogD($"[帧采样] 总计 {frameLog.Seen} 帧，记录 {frameLog.Written} 条，省略 {frameLog.SuppressedTotal} 条");
 				}
-				long wallMs = Android.OS.SystemClock.ElapsedRealtime() - wallStart;
-				long sleepMs = wallMs - (Android.OS.SystemClock.UptimeMillis() - awakeStart);
+				long wallMs = SystemClock.ElapsedRealtime() - wallStart;
+				long sleepMs = wallMs - (SystemClock.UptimeMillis() - awakeStart);
 				if (sleepMs >= 2000)
 					AppDebug.Log($"处理期间系统休眠约 {sleepMs / 1000.0:0.#} 秒，可检查后台耗电限制和电池优化设置");
 				string elapsedText = sleepMs >= 2000
@@ -1351,6 +1356,16 @@ public static partial class VideoService
 
 	public static async Task<(double dur, double fps)> ProbeMediaAsync(string input, long trackDurationUs = 0)
 	{
+		#if !ANDROID
+		try
+		{
+			return (MediaFrameIO.ProbeDurationMs(input) / 1000.0, MediaFrameIO.ProbeFpsFromDeltas(input));
+		}
+		catch
+		{
+			return (dur: 0.0, fps: 0.0);
+		}
+		#else
 		try
 		{
 			return await Task.Run(delegate
@@ -1407,6 +1422,7 @@ public static partial class VideoService
 		{
 			return (dur: 0.0, fps: 0.0);
 		}
+		#endif
 	}
 
 	public static bool DetectVfr(string input)
@@ -1481,6 +1497,9 @@ public static partial class VideoService
 	/// </summary>
 	private static DedupGrayFrame LoadScale16Gray(string path)
 	{
+		#if !ANDROID
+		return DedupGrayFrame.Invalid;
+		#else
 		try
 		{
 			BitmapFactory.Options bounds = new BitmapFactory.Options
@@ -1524,6 +1543,7 @@ public static partial class VideoService
 		{
 			return DedupGrayFrame.Invalid;
 		}
+		#endif
 	}
 
 	/// <summary>
@@ -1531,6 +1551,9 @@ public static partial class VideoService
 	/// </summary>
 	private static DedupGrayFrame LoadMpDecimateGray(string path)
 	{
+		#if !ANDROID
+		return DedupGrayFrame.Invalid;
+		#else
 		try
 		{
 			BitmapFactory.Options bounds = new BitmapFactory.Options
@@ -1569,6 +1592,7 @@ public static partial class VideoService
 		{
 			return DedupGrayFrame.Invalid;
 		}
+		#endif
 	}
 
 	private static byte[] ProbeBitmap(SKBitmap source, out int ar, out int ag, out int ab)

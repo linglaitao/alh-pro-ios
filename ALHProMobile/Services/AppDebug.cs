@@ -265,7 +265,9 @@ public static class AppDebug
 			string line = $"[{DateTime.Now:HH:mm:ss.fff}] {Decorate(msg, target)}";
 			// 同一行同时进 logcat(tag ALHPro):发布包不是 debuggable,run-as 读不到 App 私有目录,
 			//   真机取证只能靠这个。`adb logcat -d -s ALHPro` 一条命令就能看全。
+#if ANDROID
 			try { Android.Util.Log.Debug("ALHPro", line); } catch { }
+#endif
 			bool visible = target == LogTarget.Ui || IsWarnOrError(line);
 			if (visible || msg.StartsWith("===== ", StringComparison.Ordinal))
 			{
@@ -447,6 +449,7 @@ public static class AppDebug
 		{
 			LastExitText = "未知(读取失败)";
 		}
+#if ANDROID
 		if (!OperatingSystem.IsAndroidVersionAtLeast(30)) return;
 		try
 		{
@@ -476,6 +479,7 @@ public static class AppDebug
 		{
 			LastExitText += " · 读取系统退出历史失败 " + error.GetType().Name;
 		}
+#endif
 	}
 
 	public static string SizeText(long bytes)
@@ -733,7 +737,11 @@ public static class AppDebug
 		}
 		try
 		{
+#if ANDROID
 			value4 = Android.OS.Process.MyPid().ToString();
+#else
+			value4 = Environment.ProcessId.ToString();
+#endif
 		}
 		catch
 		{
@@ -791,6 +799,7 @@ public static class AppDebug
 	private static string MemoryText()
 	{
 		List<string> list = new List<string>();
+#if ANDROID
 		try
 		{
 			ActivityManager obj = Android.App.Application.Context?.GetSystemService("activity") as ActivityManager;
@@ -801,6 +810,8 @@ public static class AppDebug
 		catch
 		{
 		}
+#endif
+#if ANDROID
 		try
 		{
 			Runtime runtime = Runtime.GetRuntime();
@@ -812,6 +823,7 @@ public static class AppDebug
 		catch
 		{
 		}
+#endif
 		try
 		{
 			list.Add("托管堆 " + SizeText(GC.GetTotalMemory(forceFullCollection: false)));

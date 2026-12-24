@@ -449,7 +449,11 @@ public static class AppSettings
 			{
 				return InterpolationPolicy.Engine(Preferences.Default.Get(KeyInterpEngine, InterpolationPolicy.Rife));
 			}
+#if ANDROID
 			catch (Exception ex) when (ex is InvalidCastException or Java.Lang.ClassCastException)
+#else
+			catch (Exception ex) when (ex is InvalidCastException)
+#endif
 			{
 				return InterpolationPolicy.Rife;
 			}

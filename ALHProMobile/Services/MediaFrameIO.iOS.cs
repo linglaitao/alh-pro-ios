@@ -98,8 +98,8 @@ public static class MediaFrameIO
 		public int OutputFrames => FedFrames;
 		public string AudioNote { get; private set; } = "iOS 版视频编码尚未实现";
 
-		public static FrameEncodeSession Open(string? firstFrame, string output, double fps, bool highQuality, string? audioSource, int rotationDegrees, CancellationToken ct) => throw Unsupported();
-		public static FrameEncodeSession Open(string? firstFrame, string output, double fps, int exportQuality, string? audioSource, int rotationDegrees, CancellationToken ct) => throw Unsupported();
+		public static FrameEncodeSession Open(string? firstFrame, string output, double fps, bool highQuality, string? audioSource, int rotationDegrees, CancellationToken ct, double fpsTimeline = 0.0, (int Std, int Trc, int Rng) decodedTags = default, SKBitmap? firstBitmap = null, byte[]? firstPlanes = null, int width = 0, int height = 0) => throw Unsupported();
+		public static FrameEncodeSession Open(string? firstFrame, string output, double fps, int exportQuality, string? audioSource, int rotationDegrees, CancellationToken ct, double fpsTimeline = 0.0, (int Std, int Trc, int Rng) decodedTags = default, SKBitmap? firstBitmap = null, byte[]? firstPlanes = null, int width = 0, int height = 0, bool upscale = false, bool preferSoftware = false, int bitrateFloor = 0, bool keepAudio = true) => throw Unsupported();
 		public void FeedBatch(IReadOnlyList<string> frames, IReadOnlyList<double>? durations, CancellationToken ct) => throw Unsupported();
 		public void FeedFrames(IReadOnlyList<SKBitmap?> frames, IReadOnlyList<double>? durations, CancellationToken ct) => throw Unsupported();
 		internal void FeedBorrowed(SKBitmap? bmp, byte[]? planes, double duration, bool last, CancellationToken ct, bool repeatOutput = false) => throw Unsupported();

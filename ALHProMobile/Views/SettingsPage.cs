@@ -1543,6 +1543,7 @@ public class SettingsPage : ContentPage
 		details.FontSize = DV.FontLabel;
 		details.Clicked += async (_, _) =>
 		{
+#if ANDROID
 			try
 			{
 				var context = Android.App.Application.Context;
@@ -1554,6 +1555,16 @@ public class SettingsPage : ContentPage
 			{
 				await DisplayAlert("应用详情", "请在系统设置中打开 ALH Pro 的应用详情，检查电池或省电策略。", "确定");
 			}
+#else
+			try
+			{
+				UIKit.UIApplication.SharedApplication.OpenUrl(new Foundation.NSUrl(UIKit.UIApplication.OpenSettingsUrlString));
+			}
+			catch
+			{
+				await DisplayAlert("应用详情", "请在系统设置中打开 ALH Pro 的应用详情，检查电池或省电策略。", "确定");
+			}
+#endif
 		};
 		var actions = new Grid
 		{
