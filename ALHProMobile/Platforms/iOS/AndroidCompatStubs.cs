@@ -54,7 +54,7 @@ internal static class Build
 	{
 		public static string Release = "iOS";
 #if IOS
-		public static int SdkInt = (int)Foundation.NSProcessInfo.ProcessInfo.OperatingSystemVersion.MajorVersion;
+		public static int SdkInt = Environment.OSVersion.Version.Major;
 #else
 		public static int SdkInt = 0;
 #endif

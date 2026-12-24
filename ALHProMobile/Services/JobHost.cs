@@ -473,6 +473,9 @@ public static class JobHost
 
 	public static bool IsBatteryExempt()
 	{
+#if !ANDROID
+		return true;
+#else
 		try
 		{
 			Context context = Android.App.Application.Context;
@@ -482,10 +485,15 @@ public static class JobHost
 		{
 			return false;
 		}
+#endif
 	}
 
 	public static async Task RequestBatteryExemptionAsync()
 	{
+#if !ANDROID
+		await Task.CompletedTask;
+		return;
+#endif
 		Context context = Android.App.Application.Context;
 		try
 		{

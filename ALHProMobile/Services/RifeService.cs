@@ -691,7 +691,7 @@ public static class RifeService
 	{
 #if !ANDROID
 		return fileName + ":ios";
-#endif
+#else
 		try
 		{
 			Android.Content.Context context = Android.App.Application.Context;
@@ -709,6 +709,7 @@ public static class RifeService
 		{
 		}
 		return "missing";
+#endif
 	}
 
 	private static string BuildBackendCacheKey(RifeModelSpec spec, InferenceBackendMode mode, string param, string bin, int vulkanDevices)

@@ -136,7 +136,7 @@ internal static class NcnnPipelineCache
 	{
 #if !ANDROID
 		return fileName + ":ios";
-#endif
+#else
 		try
 		{
 			Android.Content.Context context = Android.App.Application.Context;
@@ -154,6 +154,7 @@ internal static class NcnnPipelineCache
 		{
 		}
 		return "missing";
+#endif
 	}
 
 	private static string BuildPath()

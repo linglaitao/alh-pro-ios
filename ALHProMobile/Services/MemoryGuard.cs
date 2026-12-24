@@ -26,6 +26,7 @@ internal static class MemoryGuard
             if (!refresh && stamp != 0 && now - stamp < 500) return usable;
             stamp = now;
             usable = null;
+#if ANDROID
             try
             {
                 var manager = Android.App.Application.Context.GetSystemService(Context.ActivityService) as ActivityManager;
@@ -35,6 +36,7 @@ internal static class MemoryGuard
                 usable = InferenceMemoryPolicy.Usable(info.AvailMem, info.Threshold, info.LowMemory, info.TotalMem);
             }
             catch (Exception) { /* Memory telemetry is optional on some ROMs. */ }
+#endif
             return usable;
         }
     }
