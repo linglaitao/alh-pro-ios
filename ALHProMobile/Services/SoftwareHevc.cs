@@ -1,3 +1,4 @@
+#if ANDROID
 #nullable enable
 using System;
 using System.Runtime.InteropServices;
@@ -88,3 +89,4 @@ internal sealed class SoftwareHevc : SafeHandleZeroOrMinusOneIsInvalid
         return true;
     }
 }
+#endif
