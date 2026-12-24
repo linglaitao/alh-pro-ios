@@ -492,8 +492,7 @@ public static class JobHost
 	{
 #if !ANDROID
 		await Task.CompletedTask;
-		return;
-#endif
+#else
 		Context context = Android.App.Application.Context;
 		try
 		{
@@ -515,6 +514,7 @@ public static class JobHost
 			}
 		}
 		await Task.CompletedTask;
+#endif
 	}
 
 	private static void StartService(string title, long session)
