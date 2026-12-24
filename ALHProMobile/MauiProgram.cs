@@ -22,6 +22,7 @@ namespace ALHProMobile;
 /// </summary>
 public static class MauiProgram
 {
+#if ANDROID
 	// ── 深色主题 Android 原生色 ──
 	private static readonly AndroidColor BrandPrimary = AndroidColor.ParseColor(DesignV2.PrimaryHex);
 	private static readonly AndroidColor Surface3 = AndroidColor.ParseColor(DesignV2.Surface3Hex);
@@ -389,4 +390,13 @@ public static class MauiProgram
 		}
 		return new ColorStateList(states, argb);
 	}
+#else
+	// iOS：原生控件外观统一层是 Android 专属，这里只保留最小启动。
+	public static MauiApp CreateMauiApp()
+	{
+		MauiAppBuilder mauiAppBuilder = MauiApp.CreateBuilder();
+		mauiAppBuilder.UseMauiApp<App>();
+		return mauiAppBuilder.Build();
+	}
+#endif
 }
