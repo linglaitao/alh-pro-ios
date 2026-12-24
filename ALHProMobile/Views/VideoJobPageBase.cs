@@ -4198,7 +4198,6 @@ public abstract class VideoJobPageBase : ContentPage
 							item.IsVfr = isVfr;
 							RefreshVideoInfo();
 						});
-					}
 					#else
 						var probe = await VideoService.ProbeMediaAsync(src);
 						var size = MediaFrameIO.ProbeSize(src);
@@ -4212,6 +4211,7 @@ public abstract class VideoJobPageBase : ContentPage
 							RefreshVideoInfo();
 						});
 					#endif
+					}
 					catch (Exception ex2)
 					{
 						AppDebug.Log($"⚠ 读取视频信息失败: {ex2.GetType().Name}: {ex2.Message.Split('\n')[0]}");
