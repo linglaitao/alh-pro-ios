@@ -16,6 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Select Xcode 26
+        run: |
+          ls /Applications | grep -i Xcode || true
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | head -1 || true)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
