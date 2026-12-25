@@ -35,7 +35,7 @@ jobs:
           dotnet --version
           dotnet workload install ios maui --skip-manifest-update
 
-      - name: Build for iOS simulator
+      - name: Build Release for iOS simulator
         run: |
           set -o pipefail
           dotnet build ALHProMobile/ALHProMobile.csproj \
@@ -47,9 +47,9 @@ jobs:
             -p:CodesignProvision="" \
             -p:CheckEolTargetFramework=false \
             -p:TreatWarningsAsErrors=false \
-            2>&1 | tee sim-build.log | tail -80
+            2>&1 | tee sim-build.log | tail -40
 
-      - name: Run on simulator
+      - name: Run Release on simulator
         run: |
           set +e
           python3 - <<'PY' > sim_udid.txt
@@ -65,27 +65,70 @@ jobs:
           print(best[1]["udid"] if best else "")
           PY
           UDID=$(cat sim_udid.txt); echo "udid=$UDID"
-          xcrun simctl boot "$UDID"
+          xcrun simctl boot "$UDID" 2>/dev/null || true
           xcrun simctl bootstatus "$UDID" -b
-          APP=$(find ALHProMobile/bin -name "*.app" -type d | grep -i simulator | head -1)
-          echo "app=$APP"
+          APP=$(find ALHProMobile/bin/Release -name "*.app" -type d | grep -i simulator | head -1)
+          echo "release app=$APP"
           xcrun simctl install "$UDID" "$APP"
-          (xcrun simctl launch --console-pty "$UDID" com.alhhh.alhpro > sim-console.log 2>&1 &)
-          sleep 35
-          xcrun simctl spawn "$UDID" log show --last 3m --style compact \
-            --predicate 'process == "ALHProMobile" OR eventMessage CONTAINS "ALHProMobile" OR eventMessage CONTAINS "Unhandled managed"' \
-            > sim-syslog.log 2>&1
-          DATA=$(xcrun simctl get_app_container "$UDID" com.alhhh.alhpro data 2>/dev/null)
+          echo "== release console (--console)"
+          timeout 25 xcrun simctl launch --console "$UDID" com.alhhh.alhpro > sim-console.log 2>&1
+          echo "launch rc=$?"
+          cat sim-console.log
+          echo "== release syslog (info+debug)"
+          xcrun simctl spawn "$UDID" log show --last 2m --info --debug --style compact \
+            --predicate 'process == "ALHProMobile"' > sim-syslog.log 2>&1
+          tail -120 sim-syslog.log
+          echo "== app data container"
+          DATA=$(xcrun simctl get_app_container "$UDID" com.alhhh.alhpro data)
           echo "data=$DATA"
           mkdir -p sim-out
-          cp sim-console.log sim-syslog.log sim-out/ 2>/dev/null
-          if [ -n "$DATA" ]; then cp -R "$DATA/Documents" sim-out/Documents 2>/dev/null; fi
-          if [ -n "$DATA" ]; then cp -R "$DATA/Library/logs" sim-out/Library-logs 2>/dev/null; fi
-          ls -la sim-out
-          echo "---- console"
-          tail -120 sim-console.log
-          echo "---- syslog"
-          tail -200 sim-syslog.log
+          if [ -n "$DATA" ]; then ls -laR "$DATA/Documents" > sim-docs.txt 2>&1; cp -R "$DATA/Documents" sim-out/Documents 2>/dev/null; fi
+          ls -la "$HOME/Library/Logs/DiagnosticReports" | tail -20
+          cp "$HOME"/Library/Logs/DiagnosticReports/ALHProMobile* sim-out/ 2>/dev/null
+          cp sim-console.log sim-syslog.log sim-docs.txt sim-out/ 2>/dev/null
+          echo "UDID=$UDID" > sim-env.txt
+          echo "DATA=$DATA" >> sim-env.txt
+          echo "RELEASE_APP=$APP" >> sim-env.txt
+          cp sim-env.txt sim-out/ 2>/dev/null
+          ls -laR sim-out | head -60
+
+      - name: Build Debug for iOS simulator (no trim)
+        run: |
+          set -o pipefail
+          dotnet build ALHProMobile/ALHProMobile.csproj \
+            -f net10.0-ios -c Debug \
+            -p:BuildIOS=true \
+            -p:RuntimeIdentifier=iossimulator-x64 \
+            -p:EnableCodeSigning=false \
+            -p:CodesignKey="" \
+            -p:CodesignProvision="" \
+            -p:CheckEolTargetFramework=false \
+            -p:TreatWarningsAsErrors=false \
+            2>&1 | tee sim-build-debug.log | tail -40
+
+      - name: Run Debug on simulator
+        run: |
+          set +e
+          UDID=$(cat sim_udid.txt); echo "udid=$UDID"
+          APP=$(find ALHProMobile/bin/Debug -name "*.app" -type d | grep -i simulator | head -1)
+          echo "debug app=$APP"
+          xcrun simctl terminate "$UDID" com.alhhh.alhpro 2>/dev/null || true
+          xcrun simctl uninstall "$UDID" com.alhhh.alhpro 2>/dev/null || true
+          xcrun simctl install "$UDID" "$APP"
+          echo "== debug console (--console)"
+          timeout 30 xcrun simctl launch --console "$UDID" com.alhhh.alhpro > sim-console-debug.log 2>&1
+          echo "launch rc=$?"
+          tail -150 sim-console-debug.log
+          echo "== debug syslog"
+          xcrun simctl spawn "$UDID" log show --last 1m --info --debug --style compact \
+            --predicate 'process == "ALHProMobile"' > sim-syslog-debug.log 2>&1
+          tail -100 sim-syslog-debug.log
+          DATA=$(xcrun simctl get_app_container "$UDID" com.alhhh.alhpro data)
+          echo "data=$DATA"
+          if [ -n "$DATA" ]; then ls -laR "$DATA/Documents" > sim-docs-debug.txt 2>&1; cp -R "$DATA/Documents" sim-out/Documents-debug 2>/dev/null; cat "$DATA/Documents/logs/startup.log" 2>/dev/null | head -80; fi
+          cp sim-console-debug.log sim-syslog-debug.log sim-docs-debug.txt sim-out/ 2>/dev/null
+          cp "$HOME"/Library/Logs/DiagnosticReports/ALHProMobile* sim-out/ 2>/dev/null
+          ls -laR sim-out | head -60
 
       - name: Publish sim logs
         if: always()
@@ -95,7 +138,8 @@ jobs:
           set +e
           rm -rf /tmp/simlog && mkdir -p /tmp/simlog && cd /tmp/simlog
           git init -q -b ci-sim
-          cp -R "$GITHUB_WORKSPACE/sim-out"/* . 2>/dev/null
+          cp -R "$GITHUB_WORKSPACE/sim-out/." . 2>/dev/null
           cp "$GITHUB_WORKSPACE/sim-build.log" . 2>/dev/null
+          cp "$GITHUB_WORKSPACE/sim-build-debug.log" . 2>/dev/null
           git add -A && git -c user.email=ci@local -c user.name=ci commit -qm "sim log #$GITHUB_RUN_NUMBER"
           git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:ci-sim
