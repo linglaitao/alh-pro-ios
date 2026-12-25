@@ -3,39 +3,30 @@ using System.IO;
 
 namespace ALHProMobile.Services;
 
-/// <summary>iOS 启动追踪：写到 Documents/startup.log（开启文件共享后可在「文件」App 里看到）。</summary>
+/// <summary>启动追踪：全部走 EarlyLog（Documents/logs、Library/logs、tmp 三处都写）。</summary>
 public static class StartupTrace
 {
-	private static readonly object Gate = new object();
-
 	public static string LogDir
 	{
 		get
 		{
-#if IOS
-			string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "logs");
-#else
-			string dir = Path.Combine(Path.GetTempPath(), "alh-logs");
-#endif
-			Directory.CreateDirectory(dir);
-			return dir;
+			foreach (string d in EarlyLog.DirCandidates())
+			{
+				try
+				{
+					Directory.CreateDirectory(d);
+					return d;
+				}
+				catch
+				{
+				}
+			}
+			return Path.Combine(Path.GetTempPath(), "alh-logs");
 		}
 	}
 
 	public static void Write(string msg)
 	{
-#if IOS
-		try
-		{
-			lock (Gate)
-			{
-				File.AppendAllText(Path.Combine(LogDir, "startup.log"),
-					DateTime.Now.ToString("HH:mm:ss.fff") + " " + msg + "\n");
-			}
-		}
-		catch
-		{
-		}
-#endif
+		EarlyLog.Write(msg);
 	}
 }

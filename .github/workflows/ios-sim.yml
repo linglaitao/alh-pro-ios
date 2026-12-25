@@ -1,0 +1,101 @@
+name: ios-sim-probe
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-sim-probe
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  sim:
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          ls /Applications | grep -i Xcode || true
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | head -1 || true)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install workloads
+        run: |
+          dotnet --version
+          dotnet workload install ios maui --skip-manifest-update
+
+      - name: Build for iOS simulator
+        run: |
+          set -o pipefail
+          dotnet build ALHProMobile/ALHProMobile.csproj \
+            -f net10.0-ios -c Release \
+            -p:BuildIOS=true \
+            -p:RuntimeIdentifier=iossimulator-x64 \
+            -p:EnableCodeSigning=false \
+            -p:CodesignKey="" \
+            -p:CodesignProvision="" \
+            -p:CheckEolTargetFramework=false \
+            -p:TreatWarningsAsErrors=false \
+            2>&1 | tee sim-build.log | tail -80
+
+      - name: Run on simulator
+        run: |
+          set +e
+          python3 - <<'PY' > sim_udid.txt
+          import json,subprocess
+          d=json.loads(subprocess.check_output(["xcrun","simctl","list","-j","devices","available"]))
+          best=None
+          for rt,devs in d["devices"].items():
+              if "iOS" not in rt: continue
+              for dev in devs:
+                  if not dev.get("isAvailable"): continue
+                  if "iPhone" not in dev["name"]: continue
+                  if best is None or rt>best[0]: best=(rt,dev)
+          print(best[1]["udid"] if best else "")
+          PY
+          UDID=$(cat sim_udid.txt); echo "udid=$UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find ALHProMobile/bin -name "*.app" -type d | grep -i simulator | head -1)
+          echo "app=$APP"
+          xcrun simctl install "$UDID" "$APP"
+          (xcrun simctl launch --console-pty "$UDID" com.alhhh.alhpro > sim-console.log 2>&1 &)
+          sleep 35
+          xcrun simctl spawn "$UDID" log show --last 3m --style compact \
+            --predicate 'process == "ALHProMobile" OR eventMessage CONTAINS "ALHProMobile" OR eventMessage CONTAINS "Unhandled managed"' \
+            > sim-syslog.log 2>&1
+          DATA=$(xcrun simctl get_app_container "$UDID" com.alhhh.alhpro data 2>/dev/null)
+          echo "data=$DATA"
+          mkdir -p sim-out
+          cp sim-console.log sim-syslog.log sim-out/ 2>/dev/null
+          if [ -n "$DATA" ]; then cp -R "$DATA/Documents" sim-out/Documents 2>/dev/null; fi
+          if [ -n "$DATA" ]; then cp -R "$DATA/Library/logs" sim-out/Library-logs 2>/dev/null; fi
+          ls -la sim-out
+          echo "---- console"
+          tail -120 sim-console.log
+          echo "---- syslog"
+          tail -200 sim-syslog.log
+
+      - name: Publish sim logs
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          rm -rf /tmp/simlog && mkdir -p /tmp/simlog && cd /tmp/simlog
+          git init -q -b ci-sim
+          cp -R "$GITHUB_WORKSPACE/sim-out"/* . 2>/dev/null
+          cp "$GITHUB_WORKSPACE/sim-build.log" . 2>/dev/null
+          git add -A && git -c user.email=ci@local -c user.name=ci commit -qm "sim log #$GITHUB_RUN_NUMBER"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:ci-sim
