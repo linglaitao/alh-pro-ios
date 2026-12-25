@@ -16,15 +16,19 @@ public class App : Application
 	{
 		try
 		{
+			StartupTrace.Write("App ctor enter");
 			InitializeComponent();
+			StartupTrace.Write("App ctor: InitializeComponent ok");
 			// 跟随系统浅/深双主题，并允许设置中覆盖；支持运行期热切换
 			base.UserAppTheme = AppTheme.Unspecified;
 			bool initialDark = ResolveTheme(IsSystemDarkTheme(base.RequestedTheme));
 			DesignV2.ApplyTheme(initialDark);
+			StartupTrace.Write("App ctor: theme ok dark=" + initialDark);
 			base.RequestedThemeChanged += OnRequestedThemeChanged;
 			AppSettings.ThemeChanged += OnThemePreferenceChanged;
 
 			base.MainPage = new AppShell();
+			StartupTrace.Write("App ctor: AppShell ok");
 			if (AppSettings.NeedsDisclaimer())
 			{
 				base.MainPage.Dispatcher.Dispatch(async delegate
@@ -48,6 +52,7 @@ public class App : Application
 		}
 		catch (Exception ex2)
 		{
+			StartupTrace.Write("App ctor EX: " + ex2);
 			try
 			{
 				CrashCatcher.Record("App 构造函数(InitializeComponent/AppShell)", ex2);

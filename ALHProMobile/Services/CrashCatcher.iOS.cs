@@ -16,7 +16,7 @@ public static class CrashCatcher
 
 	private static string LogDir()
 	{
-		string dir = Path.Combine(FileSystem.AppDataDirectory, "logs");
+		string dir = StartupTrace.LogDir;
 		Directory.CreateDirectory(dir);
 		return dir;
 	}
