@@ -68,6 +68,18 @@ jobs:
             ALHProMobile-unsigned.ipa
             build.log
 
+      - name: Publish release ipa
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" ALHProMobile-unsigned.ipa \
+            --title "ALH Pro iOS build ${{ github.run_number }}" \
+            --notes "commit ${{ github.sha }} · 未签名 ipa，用 p12 自签" --latest || true
+          gh release upload "$TAG" ALHProMobile-unsigned.ipa --clobber
+
       - name: Publish CI log branch
         if: always()
         env:
