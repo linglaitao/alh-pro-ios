@@ -79,7 +79,9 @@ jobs:
           sleep 3
           xcrun simctl launch --console "$UDID" com.alhhh.alhpro > sim-console.log 2>&1 &
           LPID=$!
-          sleep 25
+          sleep 14
+          xcrun simctl io "$UDID" screenshot sim-screen.png >/dev/null 2>&1 || true
+          sleep 11
           kill $LPID 2>/dev/null || true
           sleep 2
           kill $LOGPID 2>/dev/null || true
@@ -97,6 +99,7 @@ jobs:
           ls -la "$HOME/Library/Logs/DiagnosticReports" | tail -20
           cp "$HOME"/Library/Logs/DiagnosticReports/ALHProMobile* sim-out/ 2>/dev/null
           cp sim-console.log sim-syslog.log sim-docs.txt sim-live.log sim-out/ 2>/dev/null
+          cp sim-screen.png sim-out/ 2>/dev/null
           echo "UDID=$UDID" > sim-env.txt
           echo "DATA=$DATA" >> sim-env.txt
           echo "RELEASE_APP=$APP" >> sim-env.txt
@@ -134,7 +137,9 @@ jobs:
           sleep 3
           xcrun simctl launch --console "$UDID" com.alhhh.alhpro > sim-console-debug.log 2>&1 &
           LPID=$!
-          sleep 30
+          sleep 14
+          xcrun simctl io "$UDID" screenshot sim-screen-debug.png >/dev/null 2>&1 || true
+          sleep 16
           kill $LPID 2>/dev/null || true
           sleep 2
           kill $LOGPID 2>/dev/null || true
@@ -148,6 +153,7 @@ jobs:
           echo "data=$DATA"
           if [ -n "$DATA" ]; then ls -laR "$DATA/Documents" > sim-docs-debug.txt 2>&1; cp -R "$DATA/Documents" sim-out/Documents-debug 2>/dev/null; cat "$DATA/Documents/logs/startup.log" 2>/dev/null | head -80; fi
           cp sim-console-debug.log sim-syslog-debug.log sim-docs-debug.txt sim-live-debug.log sim-out/ 2>/dev/null
+          cp sim-screen-debug.png sim-out/ 2>/dev/null
           cp "$HOME"/Library/Logs/DiagnosticReports/ALHProMobile* sim-out/ 2>/dev/null
           ls -laR sim-out | head -60
 

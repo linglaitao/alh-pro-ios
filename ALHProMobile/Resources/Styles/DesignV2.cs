@@ -248,6 +248,40 @@ public class DesignV2 : ResourceDictionary
 		dict["PrimaryBrush"] = new SolidColorBrush(primary);
 		dict["BrandIconBorderBrush"] = new SolidColorBrush(brandBorder);
 		dict["WarningSoftBrush"] = new SolidColorBrush(warningSoft);
+
+		// ── 仓库缺失 App.xaml/Colors.xaml/Styles.xaml，页面 XAML 里引用的遗留键在这里按当前主题补齐 ──
+		dict["Gray300"] = isDark ? Color.FromArgb("#E0E0E0") : Color.FromArgb("#424242");
+		dict["Gray400"] = isDark ? Color.FromArgb("#BDBDBD") : Color.FromArgb("#616161");
+		dict["Gray500"] = isDark ? Color.FromArgb("#9E9E9E") : Color.FromArgb("#757575");
+		dict["Gray900"] = isDark ? Color.FromArgb("#212121") : Color.FromArgb("#F5F5F5");
+		dict["CardBtn"] = LegacyButtonStyle(s2, tp, cardStroke, FontAttributes.Bold);
+		dict["GhostBtn"] = LegacyButtonStyle(Colors.Transparent, ts, hairlineSoft, FontAttributes.None);
+		dict["DangerBtn"] = LegacyButtonStyle(dangerSoft, danger, dangerSoft, FontAttributes.Bold);
+		dict["DlgBtn"] = LegacyButtonStyle(primary, isDark ? Colors.Black : Colors.White, primary, FontAttributes.Bold);
+		dict["DlgGhostBtn"] = LegacyButtonStyle(Colors.Transparent, ts, hairlineSoft, FontAttributes.None);
+		dict["OptLabel"] = LegacyLabelStyle(ts);
+	}
+
+	private static Style LegacyButtonStyle(Color bg, Color text, Color border, FontAttributes attrs)
+	{
+		Style style = new Style(typeof(Button));
+		style.Setters.Add(new Setter { Property = VisualElement.BackgroundColorProperty, Value = bg });
+		style.Setters.Add(new Setter { Property = Button.TextColorProperty, Value = text });
+		style.Setters.Add(new Setter { Property = Button.BorderColorProperty, Value = border });
+		style.Setters.Add(new Setter { Property = Button.BorderWidthProperty, Value = 1.0 });
+		style.Setters.Add(new Setter { Property = Button.CornerRadiusProperty, Value = (int)RadiusMedium });
+		style.Setters.Add(new Setter { Property = Button.FontSizeProperty, Value = FontButtonSm });
+		style.Setters.Add(new Setter { Property = VisualElement.HeightRequestProperty, Value = HeightButtonSm });
+		style.Setters.Add(new Setter { Property = Button.FontAttributesProperty, Value = attrs });
+		return style;
+	}
+
+	private static Style LegacyLabelStyle(Color text)
+	{
+		Style style = new Style(typeof(Label));
+		style.Setters.Add(new Setter { Property = Label.TextColorProperty, Value = text });
+		style.Setters.Add(new Setter { Property = Label.FontSizeProperty, Value = FontLabel });
+		return style;
 	}
 
 	/// <summary>切换当前浅/深主题并立即推送到全站 DynamicResource 与监听控件。</summary>
