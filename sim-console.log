@@ -1,0 +1,2 @@
+2026-12-26 19:48:19.287 ALHProMobile[11536:38277] You've implemented -[<UIApplicationDelegate> application:performFetchWithCompletionHandler:], but you still need to add "fetch" to the list of your supported UIBackgroundModes in your Info.plist.
+com.alhhh.alhpro: 11536

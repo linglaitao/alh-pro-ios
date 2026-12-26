@@ -1,0 +1,10 @@
+total 0
+drwxr-xr-x  3 runner  staff   96 Dec 26 19:56 .
+drwxr-xr-x@ 7 runner  staff  224 Dec 26 19:56 ..
+drwxr-xr-x  3 runner  staff   96 Dec 26 19:56 logs
+
+/Users/runner/Library/Developer/CoreSimulator/Devices/84580152-07FE-46A4-9F6A-F9B165C1FE69/data/Containers/Data/Application/83DD3536-597B-41C2-951A-FD8D34D57CF3/Documents/logs:
+total 8
+drwxr-xr-x  3 runner  staff    96 Dec 26 19:56 .
+drwxr-xr-x  3 runner  staff    96 Dec 26 19:56 ..
+-rw-r--r--  1 runner  staff  1386 Dec 26 19:57 startup.log

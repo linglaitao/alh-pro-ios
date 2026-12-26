@@ -1,0 +1,39 @@
+19:48:18.575 == Program.Main enter
+19:48:18.575 == Program.Main enter
+19:48:18.575 == Program.Main enter
+19:48:19.298 CreateMauiApp enter
+19:48:19.298 CreateMauiApp enter
+19:48:19.298 CreateMauiApp enter
+19:48:19.619 CreateMauiApp built
+19:48:19.619 CreateMauiApp built
+19:48:19.619 CreateMauiApp built
+19:48:19.631 FinishedLaunching enter
+19:48:19.631 FinishedLaunching enter
+19:48:19.631 FinishedLaunching enter
+19:48:19.872 .. FirstChance #1 System.IO.FileNotFoundException: 
+19:48:19.872 .. FirstChance #1 System.IO.FileNotFoundException: 
+19:48:19.872 .. FirstChance #1 System.IO.FileNotFoundException: 
+19:48:19.889 .. FirstChance #2 System.DllNotFoundException: libc.so
+19:48:19.889 .. FirstChance #2 System.DllNotFoundException: libc.so
+19:48:19.889 .. FirstChance #2 System.DllNotFoundException: libc.so
+19:48:19.898 App ctor enter
+19:48:19.898 App ctor enter
+19:48:19.898 App ctor enter
+19:48:19.943 App ctor: InitializeComponent ok
+19:48:19.943 App ctor: InitializeComponent ok
+19:48:19.943 App ctor: InitializeComponent ok
+19:48:19.955 App ctor: theme ok dark=False
+19:48:19.955 App ctor: theme ok dark=False
+19:48:19.955 App ctor: theme ok dark=False
+19:48:20.488 App ctor: AppShell ok
+19:48:20.488 App ctor: AppShell ok
+19:48:20.488 App ctor: AppShell ok
+19:48:20.656 .. FirstChance #3 System.IO.FileNotFoundException: 
+19:48:20.656 .. FirstChance #3 System.IO.FileNotFoundException: 
+19:48:20.656 .. FirstChance #3 System.IO.FileNotFoundException: 
+19:48:20.659 .. FirstChance #4 System.Text.RegularExpressions.RegexMatchTimeoutException: The Regex engine has timed out while trying to match a pattern to an input string. This can occur for many reasons, including very large inputs or excessive backtracking caused by nested quantifiers, back-references and other factors.
+19:48:20.659 .. FirstChance #4 System.Text.RegularExpressions.RegexMatchTimeoutException: The Regex engine has timed out while trying to match a pattern to an input string. This can occur for many reasons, including very large inputs or excessive backtracking caused by nested quantifiers, back-references and other factors.
+19:48:20.659 .. FirstChance #4 System.Text.RegularExpressions.RegexMatchTimeoutException: The Regex engine has timed out while trying to match a pattern to an input string. This can occur for many reasons, including very large inputs or excessive backtracking caused by nested quantifiers, back-references and other factors.
+19:48:21.801 FinishedLaunching ok True
+19:48:21.801 FinishedLaunching ok True
+19:48:21.801 FinishedLaunching ok True

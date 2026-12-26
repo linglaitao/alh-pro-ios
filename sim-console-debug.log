@@ -1,0 +1,3 @@
+2026-12-26 19:56:52.627 ALHProMobile[29753:82868] Microsoft.iOS: Socket error while connecting to IDE on 127.0.0.1:10000: Connection refused
+2026-12-26 19:56:59.355 ALHProMobile[29753:82285] You've implemented -[<UIApplicationDelegate> application:performFetchWithCompletionHandler:], but you still need to add "fetch" to the list of your supported UIBackgroundModes in your Info.plist.
+com.alhhh.alhpro: 29753

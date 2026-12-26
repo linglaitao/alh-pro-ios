@@ -1,0 +1,3 @@
+UDID=84580152-07FE-46A4-9F6A-F9B165C1FE69
+DATA=/Users/runner/Library/Developer/CoreSimulator/Devices/84580152-07FE-46A4-9F6A-F9B165C1FE69/data/Containers/Data/Application/B014AB9C-9C4A-461C-90F3-0D3C71E323A8
+RELEASE_APP=ALHProMobile/bin/Release/net10.0-ios/iossimulator-x64/ALHProMobile.app

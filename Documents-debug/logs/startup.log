@@ -1,0 +1,33 @@
+19:56:58.581 == Program.Main enter
+19:56:58.581 == Program.Main enter
+19:56:58.581 == Program.Main enter
+19:56:59.373 CreateMauiApp enter
+19:56:59.373 CreateMauiApp enter
+19:56:59.373 CreateMauiApp enter
+19:56:59.542 CreateMauiApp built
+19:56:59.542 CreateMauiApp built
+19:56:59.542 CreateMauiApp built
+19:56:59.555 FinishedLaunching enter
+19:56:59.555 FinishedLaunching enter
+19:56:59.555 FinishedLaunching enter
+19:56:59.729 .. FirstChance #1 System.IO.FileNotFoundException: 
+19:56:59.729 .. FirstChance #1 System.IO.FileNotFoundException: 
+19:56:59.729 .. FirstChance #1 System.IO.FileNotFoundException: 
+19:56:59.739 .. FirstChance #2 System.DllNotFoundException: libc.so
+19:56:59.739 .. FirstChance #2 System.DllNotFoundException: libc.so
+19:56:59.739 .. FirstChance #2 System.DllNotFoundException: libc.so
+19:56:59.759 App ctor enter
+19:56:59.759 App ctor enter
+19:56:59.759 App ctor enter
+19:56:59.789 App ctor: InitializeComponent ok
+19:56:59.789 App ctor: InitializeComponent ok
+19:56:59.789 App ctor: InitializeComponent ok
+19:56:59.800 App ctor: theme ok dark=False
+19:56:59.800 App ctor: theme ok dark=False
+19:56:59.800 App ctor: theme ok dark=False
+19:57:00.323 App ctor: AppShell ok
+19:57:00.323 App ctor: AppShell ok
+19:57:00.323 App ctor: AppShell ok
+19:57:07.124 FinishedLaunching ok True
+19:57:07.124 FinishedLaunching ok True
+19:57:07.124 FinishedLaunching ok True
