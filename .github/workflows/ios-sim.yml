@@ -42,12 +42,14 @@ jobs:
             -f net10.0-ios -c Release \
             -p:BuildIOS=true \
             -p:RuntimeIdentifier=iossimulator-x64 \
-            -p:EnableCodeSigning=false \
-            -p:CodesignKey="" \
+            -p:CodesignKey="-" \
             -p:CodesignProvision="" \
             -p:CheckEolTargetFramework=false \
             -p:TreatWarningsAsErrors=false \
             2>&1 | tee sim-build.log | tail -40
+          APP=$(find ALHProMobile/bin/Release -name "*.app" -type d | grep -i simulator | head -1)
+          codesign -dvvv "$APP" 2>&1 | head -20 || true
+          codesign -dvvv "$APP/ALHProMobile" 2>&1 | head -20 || true
 
       - name: Run Release on simulator
         run: |
@@ -71,11 +73,18 @@ jobs:
           echo "release app=$APP"
           xcrun simctl install "$UDID" "$APP"
           echo "== release console (--console)"
+          xcrun simctl spawn "$UDID" log stream --level debug --style compact \
+            --predicate 'process == "ALHProMobile"' > sim-live.log 2>&1 &
+          LOGPID=$!
+          sleep 3
           xcrun simctl launch --console "$UDID" com.alhhh.alhpro > sim-console.log 2>&1 &
           LPID=$!
           sleep 25
           kill $LPID 2>/dev/null || true
-          cat sim-console.log
+          sleep 2
+          kill $LOGPID 2>/dev/null || true
+          echo "-- console"; cat sim-console.log
+          echo "-- live log (tail)"; tail -150 sim-live.log
           echo "== release syslog (info+debug)"
           xcrun simctl spawn "$UDID" log show --last 2m --info --debug --style compact \
             --predicate 'process == "ALHProMobile"' > sim-syslog.log 2>&1
@@ -87,7 +96,7 @@ jobs:
           if [ -n "$DATA" ]; then ls -laR "$DATA/Documents" > sim-docs.txt 2>&1; cp -R "$DATA/Documents" sim-out/Documents 2>/dev/null; fi
           ls -la "$HOME/Library/Logs/DiagnosticReports" | tail -20
           cp "$HOME"/Library/Logs/DiagnosticReports/ALHProMobile* sim-out/ 2>/dev/null
-          cp sim-console.log sim-syslog.log sim-docs.txt sim-out/ 2>/dev/null
+          cp sim-console.log sim-syslog.log sim-docs.txt sim-live.log sim-out/ 2>/dev/null
           echo "UDID=$UDID" > sim-env.txt
           echo "DATA=$DATA" >> sim-env.txt
           echo "RELEASE_APP=$APP" >> sim-env.txt
@@ -101,12 +110,13 @@ jobs:
             -f net10.0-ios -c Debug \
             -p:BuildIOS=true \
             -p:RuntimeIdentifier=iossimulator-x64 \
-            -p:EnableCodeSigning=false \
-            -p:CodesignKey="" \
+            -p:CodesignKey="-" \
             -p:CodesignProvision="" \
             -p:CheckEolTargetFramework=false \
             -p:TreatWarningsAsErrors=false \
             2>&1 | tee sim-build-debug.log | tail -40
+          APP=$(find ALHProMobile/bin/Debug -name "*.app" -type d | grep -i simulator | head -1)
+          codesign -dvvv "$APP/ALHProMobile" 2>&1 | head -20 || true
 
       - name: Run Debug on simulator
         run: |
@@ -118,11 +128,18 @@ jobs:
           xcrun simctl uninstall "$UDID" com.alhhh.alhpro 2>/dev/null || true
           xcrun simctl install "$UDID" "$APP"
           echo "== debug console (--console)"
+          xcrun simctl spawn "$UDID" log stream --level debug --style compact \
+            --predicate 'process == "ALHProMobile"' > sim-live-debug.log 2>&1 &
+          LOGPID=$!
+          sleep 3
           xcrun simctl launch --console "$UDID" com.alhhh.alhpro > sim-console-debug.log 2>&1 &
           LPID=$!
           sleep 30
           kill $LPID 2>/dev/null || true
-          tail -150 sim-console-debug.log
+          sleep 2
+          kill $LOGPID 2>/dev/null || true
+          echo "-- console-debug"; tail -150 sim-console-debug.log
+          echo "-- live log debug (tail)"; tail -200 sim-live-debug.log
           echo "== debug syslog"
           xcrun simctl spawn "$UDID" log show --last 1m --info --debug --style compact \
             --predicate 'process == "ALHProMobile"' > sim-syslog-debug.log 2>&1
@@ -130,7 +147,7 @@ jobs:
           DATA=$(xcrun simctl get_app_container "$UDID" com.alhhh.alhpro data)
           echo "data=$DATA"
           if [ -n "$DATA" ]; then ls -laR "$DATA/Documents" > sim-docs-debug.txt 2>&1; cp -R "$DATA/Documents" sim-out/Documents-debug 2>/dev/null; cat "$DATA/Documents/logs/startup.log" 2>/dev/null | head -80; fi
-          cp sim-console-debug.log sim-syslog-debug.log sim-docs-debug.txt sim-out/ 2>/dev/null
+          cp sim-console-debug.log sim-syslog-debug.log sim-docs-debug.txt sim-live-debug.log sim-out/ 2>/dev/null
           cp "$HOME"/Library/Logs/DiagnosticReports/ALHProMobile* sim-out/ 2>/dev/null
           ls -laR sim-out | head -60
 
