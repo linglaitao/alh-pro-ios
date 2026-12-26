@@ -71,8 +71,10 @@ jobs:
           echo "release app=$APP"
           xcrun simctl install "$UDID" "$APP"
           echo "== release console (--console)"
-          timeout 25 xcrun simctl launch --console "$UDID" com.alhhh.alhpro > sim-console.log 2>&1
-          echo "launch rc=$?"
+          xcrun simctl launch --console "$UDID" com.alhhh.alhpro > sim-console.log 2>&1 &
+          LPID=$!
+          sleep 25
+          kill $LPID 2>/dev/null || true
           cat sim-console.log
           echo "== release syslog (info+debug)"
           xcrun simctl spawn "$UDID" log show --last 2m --info --debug --style compact \
@@ -116,8 +118,10 @@ jobs:
           xcrun simctl uninstall "$UDID" com.alhhh.alhpro 2>/dev/null || true
           xcrun simctl install "$UDID" "$APP"
           echo "== debug console (--console)"
-          timeout 30 xcrun simctl launch --console "$UDID" com.alhhh.alhpro > sim-console-debug.log 2>&1
-          echo "launch rc=$?"
+          xcrun simctl launch --console "$UDID" com.alhhh.alhpro > sim-console-debug.log 2>&1 &
+          LPID=$!
+          sleep 30
+          kill $LPID 2>/dev/null || true
           tail -150 sim-console-debug.log
           echo "== debug syslog"
           xcrun simctl spawn "$UDID" log show --last 1m --info --debug --style compact \
