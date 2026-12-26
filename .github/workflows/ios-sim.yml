@@ -79,9 +79,13 @@ jobs:
           sleep 3
           xcrun simctl launch --console "$UDID" com.alhhh.alhpro > sim-console.log 2>&1 &
           LPID=$!
-          sleep 14
-          xcrun simctl io "$UDID" screenshot sim-screen.png >/dev/null 2>&1 || true
-          sleep 11
+          for i in 1 2 3 4; do
+            sleep 8
+            xcrun simctl io "$UDID" screenshot "sim-screen-$i.png" >/dev/null 2>&1 || true
+          done
+          echo "-- process check"
+          xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -i alhhh || echo "not in launchctl"
+          xcrun simctl spawn "$UDID" ps -A 2>/dev/null | grep -i ALHProMobile || echo "not in ps"
           kill $LPID 2>/dev/null || true
           sleep 2
           kill $LOGPID 2>/dev/null || true
@@ -99,7 +103,7 @@ jobs:
           ls -la "$HOME/Library/Logs/DiagnosticReports" | tail -20
           cp "$HOME"/Library/Logs/DiagnosticReports/ALHProMobile* sim-out/ 2>/dev/null
           cp sim-console.log sim-syslog.log sim-docs.txt sim-live.log sim-out/ 2>/dev/null
-          cp sim-screen.png sim-out/ 2>/dev/null
+          cp sim-screen*.png sim-out/ 2>/dev/null
           echo "UDID=$UDID" > sim-env.txt
           echo "DATA=$DATA" >> sim-env.txt
           echo "RELEASE_APP=$APP" >> sim-env.txt
